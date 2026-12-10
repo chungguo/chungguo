@@ -1,7 +1,5 @@
 ---
-export const prerender = false;
-
-import { search } from "emdash";
+import { search, SearchUnavailableError, type SearchResponse } from "emdash";
 import Base from "../layouts/Base.astro";
 
 const query = Astro.url.searchParams.get("q")?.trim() || "";
@@ -10,9 +8,46 @@ const query = Astro.url.searchParams.get("q")?.trim() || "";
 // filtering in JS. FTS scales as the post count grows, returns ranked
 // results, and handles tokenization/stemming. Templates that grep all
 // post bodies in JS quickly become unusable past a few hundred posts.
-const { items: results } = query
-	? await search(query, { collections: ["posts"], limit: 30 })
-	: { items: [] };
+let searchResponse: SearchResponse = { items: [] };
+let searchUnavailable = false;
+if (query) {
+	try {
+		searchResponse = await search(query, { collections: ["posts"], limit: 30 });
+	} catch (error) {
+		if (!(error instanceof SearchUnavailableError)) throw error;
+		searchUnavailable = true;
+	}
+}
+const { items: results, nextCursor } = searchResponse;
+
+function escapeHtml(text: string) {
+	return text
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("'", "&#39;");
+}
+
+// The snippet is cut from the first indexed field, which for posts is the
+// title. When it is the whole title, show its highlights in the heading
+// instead of repeating the title underneath.
+const rows = results.map((result) => {
+	const title = result.title ?? "Untitled";
+	const snippetIsTitle =
+		result.snippet?.replaceAll("<mark>", "").replaceAll("</mark>", "") ===
+		escapeHtml(title);
+	return {
+		path: `/posts/${result.slug ?? result.id}`,
+		title,
+		titleHtml: snippetIsTitle ? result.snippet : undefined,
+		snippet: snippetIsTitle ? undefined : result.snippet,
+	};
+});
+
+const countLabel = nextCursor
+	? `Top ${rows.length} results`
+	: `${rows.length} ${rows.length === 1 ? "result" : "results"}`;
 ---
 
 <Base
@@ -22,8 +57,10 @@ const { items: results } = query
 	<section class="search-page">
 		<h1 class="search-title">Search</h1>
 
-		<form method="get" action="/search" class="search-form">
+		<form method="get" action="/search" role="search" aria-label="Posts" class="search-form">
+			<label for="search-query" class="sr-only">Search posts</label>
 			<input
+				id="search-query"
 				type="search"
 				name="q"
 				value={query}
@@ -35,29 +72,34 @@ const { items: results } = query
 		</form>
 
 		{
-			query && (
+			query && !searchUnavailable && (
 				<p class="search-summary">
-					{results.length === 0
-						? `No results for "${query}"`
-						: `${results.length} result${results.length === 1 ? "" : "s"} for "${query}"`}
+					{rows.length === 0
+						? `No results for “${query}”`
+						: `${countLabel} for “${query}”`}
 				</p>
 			)
 		}
 
+		{searchUnavailable && (
+			<p class="search-summary" role="status">
+				Search is temporarily unavailable. Please try again in a moment.
+			</p>
+		)}
+
 		{
-			results.length > 0 && (
+			rows.length > 0 && (
 				<ol class="search-results">
-					{results.map((result) => (
+					{rows.map((row) => (
 						<li class="search-result">
-							<a
-								href={`/posts/${result.slug ?? result.id}`}
-								class="result-link"
-							>
-								<h2 class="result-title">
-									{result.title ?? "Untitled"}
-								</h2>
-								{result.snippet && (
-									<p class="result-snippet" set:html={result.snippet} />
+							<a href={row.path} class="result-link">
+								{row.titleHtml ? (
+									<h2 class="result-title" set:html={row.titleHtml} />
+								) : (
+									<h2 class="result-title">{row.title}</h2>
+								)}
+								{row.snippet && (
+									<p class="result-snippet" set:html={row.snippet} />
 								)}
 							</a>
 						</li>
@@ -66,7 +108,9 @@ const { items: results } = query
 			)
 		}
 
-		{!query && <p class="search-hint">Enter a search term to find posts.</p>}
+		{!query && !searchUnavailable && (
+			<p class="search-hint">Enter a search term to find posts.</p>
+		)}
 	</section>
 </Base>
 

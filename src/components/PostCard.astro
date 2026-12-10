@@ -1,44 +1,30 @@
 ---
-import type { MediaValue, ContentBylineCredit } from "emdash";
+import type { ContentEntry, TaxonomyTerm } from "emdash";
 import { Image } from "emdash/ui";
+import type { Post } from "../../emdash-env";
+import Byline from "./Byline.astro";
+import { formatDate } from "../utils/locale";
+import { getReadingTime } from "../utils/reading-time";
 
 interface Props {
-	title: string;
-	excerpt?: string;
-	featuredImage?: MediaValue | string;
-	href: string;
-	date?: Date;
-	readingTime?: number;
-	tags?: Array<{ slug: string; label: string }>;
-	bylines?: ContentBylineCredit[];
+	post: ContentEntry<Post>;
+	tags?: TaxonomyTerm[];
 }
 
-const {
-	title,
-	excerpt,
-	featuredImage,
-	href,
-	date,
-	readingTime,
-	tags,
-	bylines,
-} = Astro.props;
-
-const formattedDate = date
-	? date.toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-		})
-	: null;
+const { post, tags = [] } = Astro.props;
+const { excerpt, featured_image, content, publishedAt } = post.data;
+const title = post.data.title ?? "Untitled";
+const bylines = post.data.bylines ?? [];
+const formattedDate = publishedAt ? formatDate(publishedAt, "short") : null;
+const readingTime = getReadingTime(content);
 ---
 
 <article class="post-card">
-	<a href={href} class="card-link">
+	<a href={`/posts/${post.id}`} class="card-link">
 		{
-			featuredImage ? (
+			featured_image ? (
 				<div class="card-image">
-					<Image image={featuredImage} />
+					<Image image={featured_image} />
 				</div>
 			) : (
 				<div class="card-placeholder" />
@@ -47,57 +33,26 @@ const formattedDate = date
 		<div class="card-body">
 			<div class="card-meta">
 				{
-					bylines && bylines.length > 0 && (
+					bylines.length > 0 && (
 						<>
-							<div class="card-bylines">
-								{bylines.slice(0, 1).map((credit) => (
-									<span class="card-byline">
-										{credit.byline.avatarMediaId && (
-											<img
-												src={`/_emdash/api/media/file/${credit.byline.avatarMediaId}`}
-												alt={credit.byline.displayName}
-												class="card-byline-avatar"
-											/>
-										)}
-										<span class="card-byline-name">
-											{credit.byline.displayName}
-										</span>
-									</span>
-								))}
-								{bylines.length > 1 && (
-									<span
-										class="byline-more"
-										data-tooltip={bylines
-											.slice(1)
-											.map((c) => c.byline.displayName)
-											.join(", ")}
-										title={bylines
-											.slice(1)
-											.map((c) => c.byline.displayName)
-											.join(", ")}
-										tabindex="0"
-									>
-										+{bylines.length - 1}
-									</span>
-								)}
-							</div>
-							{(formattedDate || readingTime) && <span class="meta-dot" />}
+							<Byline bylines={bylines} size="xs" />
+							<span class="meta-dot" />
 						</>
 					)
 				}
 				{formattedDate && <time>{formattedDate}</time>}
-				{formattedDate && readingTime && <span class="meta-dot" />}
-				{readingTime && <span>{readingTime} min</span>}
+				{formattedDate && <span class="meta-dot" />}
+				<span>{readingTime} min</span>
 			</div>
 			<h2 class="card-title">{title}</h2>
 			{excerpt && <p class="card-excerpt">{excerpt}</p>}
 		</div>
 	</a>
 	{
-		tags && tags.length > 0 && (
+		tags.length > 0 && (
 			<div class="card-tags">
 				{tags.slice(0, 2).map((tag) => (
-					<a href={`/tag/${tag.slug}`} class="card-tag">
+					<a href={`/tag/${tag.slug}`} class="tag">
 						{tag.label}
 					</a>
 				))}
@@ -164,13 +119,6 @@ const formattedDate = date
 		white-space: nowrap;
 	}
 
-	.meta-dot {
-		width: 3px;
-		height: 3px;
-		border-radius: 50%;
-		background: var(--color-muted);
-	}
-
 	.card-title {
 		font-size: var(--font-size-xl);
 		font-weight: var(--font-weight-heading);
@@ -199,81 +147,5 @@ const formattedDate = date
 		flex-wrap: wrap;
 		gap: var(--spacing-2);
 		margin-top: var(--spacing-3);
-	}
-
-	.card-tag {
-		display: inline-block;
-		padding: var(--tag-padding-y) var(--spacing-2);
-		font-size: var(--font-size-xs);
-		color: var(--color-text-secondary);
-		background: var(--color-surface);
-		border-radius: var(--radius);
-		text-decoration: none;
-		transition:
-			color var(--transition-fast),
-			background var(--transition-fast);
-	}
-
-	.card-tag:hover {
-		color: var(--color-text);
-		background: var(--color-border);
-	}
-
-	/* Byline styles */
-	.card-bylines {
-		display: flex;
-		align-items: center;
-		gap: 2px;
-		white-space: nowrap;
-	}
-
-	.card-byline {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-1);
-	}
-
-	.card-byline-avatar {
-		width: var(--avatar-size-xs);
-		height: var(--avatar-size-xs);
-		border-radius: 50%;
-		object-fit: cover;
-	}
-
-	.card-byline-name {
-		font-weight: 500;
-		color: var(--color-text-secondary);
-	}
-
-	.byline-more {
-		position: relative;
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		margin-left: 2px;
-		cursor: default;
-		border-radius: var(--radius);
-		outline-offset: 2px;
-	}
-
-	.byline-more:focus-visible {
-		outline: 2px solid var(--color-brand);
-	}
-
-	.byline-more[data-tooltip]:hover::after,
-	.byline-more[data-tooltip]:focus-visible::after {
-		content: attr(data-tooltip);
-		position: absolute;
-		bottom: calc(100% + 6px);
-		left: 50%;
-		transform: translateX(-50%);
-		white-space: nowrap;
-		background: var(--color-text);
-		color: var(--color-bg);
-		font-size: var(--font-size-xs);
-		font-weight: 400;
-		padding: var(--spacing-1) var(--spacing-2);
-		border-radius: var(--radius);
-		pointer-events: none;
-		z-index: 10;
 	}
 </style>

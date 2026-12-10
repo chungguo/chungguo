@@ -29,6 +29,13 @@
 		--color-border: light-dark(#e5e5e5, #2a2a2a);
 		--color-border-subtle: light-dark(#f0f0f0, #1f1f1f);
 		--color-surface: light-dark(#f7f7f7, #181818);
+		--color-fill: light-dark(#f2f2f2, #1f1f1f); /* chips, code, hover fills */
+		--color-fill-strong: light-dark(#e8e8e8, #2a2a2a); /* hovered chips */
+		--color-border-strong: light-dark(#d4d4d4, #3a3a3a); /* input hover */
+		--color-ring: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.09)); /* card hairline */
+		--color-media-outline: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+		--color-shadow: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
+		--color-shadow-strong: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
 		--color-brand: light-dark(#0066cc, #4d9fff);
 		--color-brand-hover: light-dark(#0052a3, #6eb0ff);
 		--color-on-brand: white;
@@ -48,6 +55,7 @@
 		--font-weight-display: 700; /* h1 and large page titles */
 
 		/* Type scale */
+		--font-size-label: 0.75rem; /* mono uppercase labels */
 		--font-size-xs: 0.8125rem;
 		--font-size-sm: 0.875rem;
 		--font-size-base: 1rem;
@@ -57,6 +65,7 @@
 		--font-size-3xl: 2rem;
 		--font-size-4xl: 2.5rem;
 		--font-size-5xl: 3.5rem;
+		--font-size-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem); /* page titles */
 
 		/* Line heights */
 		--leading-tight: 1.15;
@@ -103,8 +112,12 @@
 		--search-input-width: 180px; /* nav search box width */
 
 		/* Borders & radius */
-		--radius: 4px;
-		--radius-lg: 8px;
+		--radius-sm: 6px; /* small controls */
+		--radius: 8px; /* inputs, code */
+		--radius-lg: 12px; /* media inside cards */
+		--radius-xl: 18px; /* cards, panels */
+		--radius-full: 999px; /* pills: buttons, chips */
+		--card-padding: 6px; /* inset between card edge and its media */
 
 		/* Transitions */
 		--transition-fast: 120ms ease;
@@ -117,8 +130,14 @@
 		--avatar-size-lg: 32px; /* single post byline avatars */
 
 		/* Shadows */
-		--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-		--shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+		--shadow-sm: 0 1px 2px var(--color-shadow);
+		--shadow-card:
+			0 0 0 1px var(--color-ring), 0 1px 2px var(--color-shadow),
+			0 4px 12px -4px var(--color-shadow);
+		--shadow-card-hover:
+			0 0 0 1px var(--color-ring), 0 2px 4px var(--color-shadow),
+			0 16px 32px -12px var(--color-shadow-strong);
+		--shadow-lg: 0 0 0 1px var(--color-ring), 0 16px 40px -12px var(--color-shadow-strong);
 
 		/* Misc */
 		--tag-padding-y: 2px; /* vertical padding on tag pills */
@@ -139,6 +158,13 @@
 			--color-border: #e5e5e5;
 			--color-border-subtle: #f0f0f0;
 			--color-surface: #f7f7f7;
+			--color-fill: #f2f2f2;
+			--color-fill-strong: #e8e8e8;
+			--color-border-strong: #d4d4d4;
+			--color-ring: rgb(0 0 0 / 0.07);
+			--color-media-outline: rgb(0 0 0 / 0.1);
+			--color-shadow: rgb(0 0 0 / 0.06);
+			--color-shadow-strong: rgb(0 0 0 / 0.12);
 			--color-brand: #0066cc;
 			--color-brand-hover: #0052a3;
 		}

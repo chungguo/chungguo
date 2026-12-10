@@ -1,0 +1,199 @@
+/*
+  base.css -- element resets, base typography, and the shared primitives
+  (.sr-only, .skip-link, .btn, .tag, .meta-dot) that pages and components
+  reuse. Everything here lives in @layer base, so the unlayered rules in
+  layout.css, page components and theme.css always win.
+
+  Design tokens live in tokens.css; the site chrome lives in layout.css.
+*/
+
+/*
+ * Establish layer order: "base" has lower priority than unlayered
+ * styles, so theme.css overrides always win regardless of source
+ * order in the bundled CSS.
+ */
+@layer base;
+
+@layer base {
+	*:where(:not([class*="emdash"]):not([class*="ec-"])),
+	*:where(:not([class*="emdash"]):not([class*="ec-"]))::before,
+	*:where(:not([class*="emdash"]):not([class*="ec-"]))::after {
+		box-sizing: border-box;
+	}
+
+	body,
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6,
+	p,
+	ul,
+	ol,
+	figure,
+	blockquote,
+	dl,
+	dd {
+		margin: 0;
+	}
+
+	ul,
+	ol {
+		padding: 0;
+	}
+
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		font-family: var(--font-body);
+		font-size: var(--font-size-base);
+		line-height: var(--leading-relaxed);
+		color: var(--color-text);
+		background: var(--color-bg);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		min-height: 100vh;
+	}
+
+	a:where(:not([class*="emdash"]):not([class*="ec-"])) {
+		color: var(--color-brand);
+		text-decoration: none;
+		transition: color var(--transition-fast);
+	}
+
+	a:where(:not([class*="emdash"]):not([class*="ec-"])):hover {
+		color: var(--color-brand-hover);
+	}
+
+	img {
+		max-width: 100%;
+		height: auto;
+		display: block;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-heading);
+		line-height: var(--leading-tight);
+		font-weight: var(--font-weight-heading);
+		letter-spacing: var(--tracking-snug);
+	}
+
+	h1 {
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+	}
+
+	::selection {
+		background: var(--color-brand);
+		color: var(--color-on-brand);
+	}
+
+	/* Visually hidden, still announced by screen readers */
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.skip-link {
+		position: absolute;
+		inset-block-start: var(--spacing-2);
+		inset-inline-start: var(--spacing-2);
+		z-index: 200;
+		padding: var(--spacing-2) var(--spacing-4);
+		background: var(--color-bg);
+		color: var(--color-text);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		transform: translateY(-200%);
+		transition: transform var(--transition-fast);
+	}
+
+	.skip-link:focus {
+		transform: translateY(0);
+	}
+
+	/* Buttons, used by pagination and empty states */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-2);
+		padding: var(--spacing-2) var(--spacing-5);
+		font-size: var(--font-size-sm);
+		font-weight: 500;
+		color: var(--color-on-brand);
+		background: var(--color-brand);
+		border: 1px solid var(--color-brand);
+		border-radius: var(--radius-full);
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			background var(--transition-fast),
+			color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.btn:hover {
+		background: var(--color-brand-hover);
+		border-color: var(--color-brand-hover);
+		color: var(--color-on-brand);
+	}
+
+	.btn--ghost {
+		color: var(--color-text);
+		background: transparent;
+		border-color: var(--color-border);
+	}
+
+	.btn--ghost:hover {
+		background: var(--color-fill);
+		border-color: var(--color-border-strong);
+		color: var(--color-text);
+	}
+
+	.btn svg {
+		width: 1em;
+		height: 1em;
+	}
+
+	/* Tag pill, used by cards, post lists and the article meta column */
+	.tag {
+		display: inline-block;
+		padding: var(--tag-padding-y) var(--spacing-2);
+		font-size: var(--font-size-xs);
+		color: var(--color-text-secondary);
+		background: var(--color-surface);
+		border-radius: var(--radius);
+		text-decoration: none;
+		transition:
+			color var(--transition-fast),
+			background var(--transition-fast);
+	}
+
+	.tag:hover {
+		color: var(--color-text);
+		background: var(--color-border);
+	}
+
+	/* Dot that separates meta items (byline, date, reading time) */
+	.meta-dot {
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: var(--color-muted);
+	}
+}

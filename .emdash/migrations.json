@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"emdashVersion": "1.2.0",
+	"emdashVersion": "1.7.0",
 	"migrationSet": {
 		"names": [
 			"001_initial",
@@ -92,9 +92,17 @@
 			"088_cron_oneshot_utc",
 			"089_auto_seed_completion",
 			"090_redirect_enable_loop_guard",
-			"091_redirect_artifacts"
+			"091_redirect_artifacts",
+			"092_plugin_kv_options",
+			"093_menu_item_orphans",
+			"094_media_usage_file_url_reindex",
+			"095_plugin_storage_unique_scope",
+			"096_revision_kind_and_editors",
+			"097_room_storage",
+			"098_user_last_login",
+			"099_editorial_comments"
 		],
-		"fingerprint": "6d2ee569f432f98c22f03cba75f8868d229d5ec9a8663104dfef45811e581f1a"
+		"fingerprint": "aca92ab5803899e4f583705c9fb76f0b3289856e991340aa563656864dfb8004"
 	},
 	"i18n": null,
 	"database": {

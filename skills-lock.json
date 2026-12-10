@@ -5,19 +5,19 @@
       "source": "emdash-cms/skills",
       "sourceType": "github",
       "skillPath": "skills/building-emdash-site/SKILL.md",
-      "computedHash": "96d61f08a8a21a7a5e1987c67958863e1c21d1dfb096297f628dca13ef6d6324"
+      "computedHash": "53b184fd953a4669257a2ee625dc5d1829ab3a90ea0902fb643b05b657dc3a36"
     },
     "creating-plugins": {
       "source": "emdash-cms/skills",
       "sourceType": "github",
       "skillPath": "skills/creating-plugins/SKILL.md",
-      "computedHash": "2a40f624a4f8360c85e6efe0e4f3d4c99b966e91a5c21d1fdb075f0bbd7c360d"
+      "computedHash": "2bbbba3a13f2984a5b8d7f0389a3d8c354de6d837e9a54f5f4c6f3f64b46d70b"
     },
     "emdash-cli": {
       "source": "emdash-cms/skills",
       "sourceType": "github",
       "skillPath": "skills/emdash-cli/SKILL.md",
-      "computedHash": "18a17701b946afd65e778ea560feddfd18082da3f0e916dcc6ca8c155bc0d803"
+      "computedHash": "6b99a168816b696ef750b9bd2067c03c6f439a83bb95e425e8ab732f82722f0d"
     },
     "upgrading-emdash": {
       "source": "emdash-cms/skills",

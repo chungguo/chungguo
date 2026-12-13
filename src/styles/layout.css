@@ -76,13 +76,8 @@
 	color: var(--color-text);
 }
 
-/* Search styling */
-.site-search {
-	position: relative;
-	width: var(--search-input-width);
-	--emdash-search-border-focus: var(--color-brand);
-}
-
+/* Search styling. The wrapper (.site-search) is rendered by the LiveSearch
+   component and is left to the component's own styles. */
 .site-search-input {
 	width: var(--search-input-width);
 	padding: var(--spacing-2) var(--spacing-3);
@@ -273,6 +268,63 @@ main {
 	line-height: var(--leading-relaxed);
 }
 
+/* Launcher for the Cal.com booking modal. The script behind it is only
+   loaded on the first click (see Base.astro), so this stays inert until then. */
+.cal-chat-button {
+	position: fixed;
+	right: max(var(--spacing-6), env(safe-area-inset-right));
+	bottom: max(var(--spacing-6), env(safe-area-inset-bottom));
+	z-index: 90;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	max-width: calc(100vw - 2 * var(--spacing-6));
+	padding: var(--spacing-2) var(--spacing-5);
+	font-family: var(--font-body);
+	font-size: var(--font-size-sm);
+	font-weight: 500;
+	line-height: 1;
+	color: var(--color-on-brand);
+	background: var(--color-brand);
+	border: 1px solid var(--color-brand);
+	border-radius: var(--radius-full);
+	box-shadow: var(--shadow-lg);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		background var(--transition-fast),
+		border-color var(--transition-fast),
+		transform var(--transition-fast);
+}
+
+.cal-chat-button:hover {
+	background: var(--color-brand-hover);
+	border-color: var(--color-brand-hover);
+}
+
+.cal-chat-button:active {
+	transform: translateY(1px);
+}
+
+.cal-chat-button:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+	.cal-chat-button {
+		right: max(var(--spacing-4), env(safe-area-inset-right));
+		bottom: max(var(--spacing-4), env(safe-area-inset-bottom));
+	}
+}
+
+@media print {
+	.cal-chat-button {
+		display: none;
+	}
+}
+
 @media (max-width: 900px) {
 	.footer-grid {
 		grid-template-columns: 1fr 1fr;
@@ -313,12 +365,6 @@ main {
 		grid-row: 2;
 		display: grid;
 		row-gap: var(--spacing-2);
-	}
-
-	.site-search {
-		grid-column: 1;
-		width: 100%;
-		max-width: none;
 	}
 
 	.site-search-input {

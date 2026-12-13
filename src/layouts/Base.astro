@@ -1,5 +1,9 @@
 ---
-import { getMenu, getEmDashCollection, getSiteSettings } from "emdash";
+import {
+  getMenuWithCacheHint,
+  getEmDashCollection,
+  getSiteSettingsWithCacheHint,
+} from "emdash";
 import {
   WidgetArea,
   EmDashHead,
@@ -43,22 +47,30 @@ const {
   author,
   content,
 } = Astro.props;
-const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(
-  await getSiteSettings(),
-);
+const { data: settings, cacheHint: settingsCacheHint } =
+  await getSiteSettingsWithCacheHint();
+if (Astro.cache?.enabled) Astro.cache.set(settingsCacheHint);
+
+const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(settings);
 // If title already includes site title (from getSeoMeta), use as-is
 const fullTitle = title.includes(siteTitle) ? title : `${title} — ${siteTitle}`;
 
 // Fetch primary menu defined in seed
-const menu = await getMenu("primary");
+const { data: menu, cacheHint: menuCacheHint } =
+  await getMenuWithCacheHint("primary");
+if (Astro.cache?.enabled) Astro.cache.set(menuCacheHint);
 
 // Optional "social" menu. If a site defines a `social` menu in its seed,
 // it'll render in the footer's "Connect" column. Otherwise that column
 // just shows RSS, avoiding duplication with the "Navigate" column above.
-const socialMenu = await getMenu("social");
+const { data: socialMenu, cacheHint: socialMenuCacheHint } =
+  await getMenuWithCacheHint("social");
+if (Astro.cache?.enabled) Astro.cache.set(socialMenuCacheHint);
 
 // Fetch pages for footer
-const { entries: pages } = await getEmDashCollection("pages");
+const { entries: pages, cacheHint: pagesCacheHint } =
+  await getEmDashCollection("pages");
+if (Astro.cache?.enabled) Astro.cache.set(pagesCacheHint);
 
 // Build public page context for plugin contributions
 // SEO data is passed here and rendered securely by EmDashHead
@@ -86,7 +98,10 @@ const isLoggedIn = !!Astro.locals.user;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <Font cssVariable="--font-body" preload />
+    <Font
+      cssVariable="--font-body"
+      preload={[{ weight: 400, style: "normal", subset: "latin" }]}
+    />
     <Font cssVariable="--font-mono" />
     <title>{fullTitle}</title>
     <EmDashHead page={pageCtx} />
@@ -134,7 +149,11 @@ const isLoggedIn = !!Astro.locals.user;
             }
             {
               isLoggedIn && (
-                <a href="/_emdash/admin" class="nav-admin">
+                <a
+                  href="/_emdash/admin"
+                  class="nav-admin"
+                  data-astro-prefetch="false"
+                >
                   Admin
                 </a>
               )
@@ -213,6 +232,14 @@ const isLoggedIn = !!Astro.locals.user;
       </div>
     </footer>
 
+    <button
+      type="button"
+      class="cal-chat-button"
+      aria-label="预约 60 分钟通话"
+    >
+      聊聊
+    </button>
+
     <script>
       // ⌘K / Ctrl+K to focus search
       document.addEventListener("keydown", (e) => {
@@ -227,16 +254,124 @@ const isLoggedIn = !!Astro.locals.user;
         }
       });
     </script>
-    <EmDashBodyEnd page={pageCtx} />
-    <!-- Cal floating-popup embed code begins -->
-    <script type="text/javascript">
-    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
-      Cal("init", "60min", {origin:"https://app.cal.com"});
-      Cal.config = Cal.config || {};
-      Cal.config.forwardQueryParams = true;
-      Cal.ns["60min"]("floatingButton", {"calLink":"chungguo/60min","config":{"layout":"month_view","useSlotsViewOnSmallScreen":"true"},"buttonText":"聊聊"});
-      Cal.ns["60min"]("ui", {"hideEventTypeDetails":false,"layout":"month_view"});
+    <script>
+      // Cal.com is loaded on the first click, so ordinary page views never
+      // request app.cal.com/embed/embed.js. The loader keeps the official
+      // queueing stub, but injects the script itself so a failed request can
+      // be retried by clicking the button again.
+      type CalApi = ((...args: unknown[]) => void) & {
+        loaded?: boolean;
+        ns?: Record<string, CalApi>;
+        q?: unknown[][];
+        config?: { forwardQueryParams?: boolean };
+      };
+
+      const calButton =
+        document.querySelector<HTMLButtonElement>(".cal-chat-button");
+
+      if (calButton) {
+        const CAL_EMBED_SRC = "https://app.cal.com/embed/embed.js";
+        const calWindow = window as Window & { Cal?: CalApi };
+        let calStatus: "idle" | "loading" | "ready" = "idle";
+        let calInitialized = false;
+        let calOpenQueued = false;
+
+        const enqueue = (api: CalApi, args: unknown[]) => {
+          api.q = api.q ?? [];
+          api.q.push(args);
+        };
+
+        const installCalStub = (): CalApi => {
+          if (typeof calWindow.Cal === "function") return calWindow.Cal;
+
+          const stub = ((...args: unknown[]) => {
+            if (!stub.loaded) {
+              stub.loaded = true;
+              stub.ns = {};
+              stub.q = [];
+            }
+            if (args[0] === "init" && typeof args[1] === "string") {
+              const namespace = args[1];
+              const namespaceApi = ((...apiArgs: unknown[]) => {
+                enqueue(namespaceApi, apiArgs);
+              }) as CalApi;
+              namespaceApi.q = [];
+              stub.ns = stub.ns ?? {};
+              stub.ns[namespace] = stub.ns[namespace] ?? namespaceApi;
+              enqueue(stub.ns[namespace], args);
+              enqueue(stub, ["initNamespace", namespace]);
+              return;
+            }
+            enqueue(stub, args);
+          }) as CalApi;
+
+          stub.loaded = true;
+          stub.ns = {};
+          stub.q = [];
+          calWindow.Cal = stub;
+          return stub;
+        };
+
+        const injectCalEmbed = () => {
+          if (calStatus !== "idle") return;
+          installCalStub();
+          calStatus = "loading";
+
+          const script = document.createElement("script");
+          script.src = CAL_EMBED_SRC;
+          script.async = true;
+          script.addEventListener("load", () => {
+            calStatus = "ready";
+            calOpenQueued = false;
+          });
+          script.addEventListener("error", () => {
+            script.remove();
+            calStatus = "idle";
+            calInitialized = false;
+            calOpenQueued = false;
+            // Drop the half-built queue so the next click starts clean.
+            delete calWindow.Cal;
+            console.warn(
+              "[Cal] embed script failed to load; the button will retry.",
+            );
+          });
+          document.head.appendChild(script);
+        };
+
+        const openCal = () => {
+          try {
+            if (calStatus === "idle") injectCalEmbed();
+            // A click that arrived while the script was in flight is already
+            // queued; don't queue a second modal.
+            if (calStatus === "loading" && calOpenQueued) return;
+            if (calStatus === "loading") calOpenQueued = true;
+
+            const cal = calWindow.Cal;
+            if (!cal) return;
+
+            cal.config = cal.config ?? {};
+            cal.config.forwardQueryParams = true;
+
+            if (!calInitialized || !cal.ns?.["60min"]) {
+              cal("init", "60min", { origin: "https://app.cal.com" });
+              calInitialized = true;
+            }
+
+            cal.ns?.["60min"]?.("modal", {
+              calLink: "chungguo/60min",
+              config: {
+                layout: "month_view",
+                useSlotsViewOnSmallScreen: "true",
+              },
+            });
+          } catch (error) {
+            console.warn("[Cal] could not open the booking modal.", error);
+          }
+        };
+
+        calButton.addEventListener("click", openCal);
+      }
     </script>
-    <!-- Cal floating-popup embed code ends -->
+    <EmDashBodyEnd page={pageCtx} />
   </body>
 </html>

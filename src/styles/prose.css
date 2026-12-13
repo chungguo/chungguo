@@ -1,0 +1,482 @@
+/*
+  prose.css -- shared Portable Text typography for article and page bodies.
+  Imported by src/pages/posts/[slug].astro and src/pages/pages/[slug].astro.
+
+  Everything is scoped to `.prose`, so the same rules cover both the 680px
+  article column and the narrower page column without touching either layout.
+  Colours come from the tokens in tokens.css. The code block keeps a dark
+  surface in both colour schemes; that pair lives in local custom properties
+  here because tokens.css has no neutral code colour (and shouldn't gain one).
+
+  EmDash's built-in block components ship their own scoped styles, so a few
+  overrides below use `!important` to beat the component selectors. Those are
+  the only !important declarations in this file.
+*/
+
+.prose {
+	/* Local (not design-system) values for the code surface. */
+	--prose-code-bg: light-dark(#1e1e1e, #101010);
+	--prose-code-filename-bg: light-dark(#2a2a2a, #181818);
+	--prose-code-text: light-dark(#e6e6e6, #d6d6d6);
+	--prose-code-filename-text: light-dark(#c9c9c9, #b3b3b3);
+	--prose-code-border: light-dark(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.06));
+
+	font-size: var(--font-size-lg);
+	line-height: 1.75;
+	color: var(--color-text);
+	overflow-wrap: break-word;
+}
+
+/* ------------------------------------------------------------------ *
+ * Rhythm
+ * ------------------------------------------------------------------ */
+
+.prose > :first-child {
+	margin-top: 0;
+}
+
+.prose > :last-child {
+	margin-bottom: 0;
+}
+
+.prose p {
+	margin: 0 0 1.5em;
+}
+
+/* ------------------------------------------------------------------ *
+ * Headings
+ * ------------------------------------------------------------------ */
+
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+	scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
+	font-family: var(--font-heading);
+	font-weight: var(--font-weight-heading);
+	line-height: var(--leading-tight);
+	letter-spacing: var(--tracking-snug);
+}
+
+.prose h2 {
+	font-size: var(--font-size-2xl);
+	margin-top: 2.5em;
+	margin-bottom: 0.75em;
+}
+
+.prose h3 {
+	font-size: var(--font-size-xl);
+	margin-top: 2em;
+	margin-bottom: 0.5em;
+}
+
+.prose h4 {
+	font-size: var(--font-size-lg);
+	margin-top: 1.75em;
+	margin-bottom: 0.5em;
+}
+
+.prose h5 {
+	font-size: var(--font-size-base);
+	margin-top: 1.5em;
+	margin-bottom: 0.4em;
+}
+
+.prose h6 {
+	margin-top: 1.5em;
+	margin-bottom: 0.4em;
+	font-size: var(--font-size-sm);
+	text-transform: uppercase;
+	letter-spacing: var(--tracking-wide);
+	color: var(--color-muted);
+}
+
+/* ------------------------------------------------------------------ *
+ * Text blocks
+ * ------------------------------------------------------------------ */
+
+.prose ul,
+.prose ol {
+	margin: 0 0 1.5em;
+	padding-left: 1.5em;
+}
+
+.prose li {
+	margin-bottom: 0.5em;
+}
+
+.prose li > ul,
+.prose li > ol {
+	margin-top: 0.5em;
+	margin-bottom: 0;
+}
+
+.prose blockquote {
+	margin: 2em 0;
+	padding: var(--spacing-4) var(--spacing-6);
+	border-left: 3px solid var(--color-border);
+	background: var(--color-bg-subtle);
+	border-radius: 0 var(--radius) var(--radius) 0;
+	color: var(--color-text-secondary);
+	font-style: italic;
+}
+
+.prose blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+.prose hr {
+	margin: 3em 0;
+	border: none;
+	border-top: 1px solid var(--color-border);
+}
+
+.prose a {
+	color: var(--color-brand);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	transition:
+		color var(--transition-fast),
+		text-decoration-thickness var(--transition-fast);
+}
+
+.prose a:hover {
+	color: var(--color-brand-hover);
+	text-decoration-thickness: 2px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Code
+ * ------------------------------------------------------------------ */
+
+.prose code {
+	font-family: var(--font-mono);
+	font-size: 0.9em;
+	background: var(--color-fill);
+	padding: 0.2em 0.4em;
+	border-radius: var(--radius-sm);
+}
+
+.prose pre {
+	max-width: 100%;
+	margin: 2em 0;
+	padding: var(--spacing-5);
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	overflow-x: auto;
+	font-family: var(--font-mono);
+	font-size: var(--font-size-sm);
+	line-height: 1.6;
+	tab-size: 2;
+}
+
+.prose pre code {
+	background: none;
+	padding: 0;
+	border-radius: 0;
+}
+
+/* EmDash code blocks: dark surface, filename bar, scroll inside the 680px
+   column. The component's scoped rules supply colours and metrics we need to
+   replace, hence the !important declarations. */
+.prose .emdash-code {
+	max-width: 100%;
+	margin: 2em 0;
+	border: 1px solid var(--prose-code-border);
+	border-radius: var(--radius-lg);
+	background: var(--prose-code-bg);
+	overflow: hidden;
+}
+
+.prose .emdash-code > .emdash-code-filename {
+	padding: var(--spacing-2) var(--spacing-4);
+	background: var(--prose-code-filename-bg);
+	color: var(--prose-code-filename-text);
+	font-family: var(--font-mono);
+	font-size: var(--font-size-xs);
+	letter-spacing: 0.01em;
+	border-bottom: 1px solid var(--prose-code-border);
+}
+
+.prose .emdash-code pre {
+	margin: 0 !important;
+	padding: var(--spacing-4) var(--spacing-5) !important;
+	background: var(--prose-code-bg) !important;
+	border: 0;
+	border-radius: 0 !important;
+	overflow-x: auto !important;
+	font-family: var(--font-mono);
+	font-size: var(--font-size-sm);
+	line-height: 1.7;
+	-webkit-overflow-scrolling: touch;
+}
+
+.prose .emdash-code pre:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: -2px;
+}
+
+.prose .emdash-code code {
+	padding: 0 !important;
+	background: none !important;
+	color: var(--prose-code-text) !important;
+	font-family: var(--font-mono) !important;
+	font-size: var(--font-size-sm) !important;
+	line-height: inherit;
+}
+
+/* ------------------------------------------------------------------ *
+ * Media
+ * ------------------------------------------------------------------ */
+
+.prose img,
+.prose video,
+.prose iframe {
+	max-width: 100%;
+}
+
+.prose img {
+	height: auto;
+	border-radius: var(--radius-lg);
+}
+
+.prose figure {
+	margin: 2em 0;
+}
+
+.prose figcaption {
+	margin-top: var(--spacing-2);
+	font-size: var(--font-size-sm);
+	color: var(--color-text-secondary);
+	text-align: center;
+}
+
+.prose .emdash-image {
+	max-width: 100%;
+	margin: 2em 0;
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-lg);
+	background: var(--color-bg-subtle);
+	overflow: hidden;
+}
+
+.prose .emdash-image img {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	margin: 0;
+	border-radius: 0;
+}
+
+.prose .emdash-image figcaption {
+	margin: 0 !important;
+	padding: var(--spacing-2) var(--spacing-3);
+	font-size: var(--font-size-sm) !important;
+	color: var(--color-text-secondary) !important;
+	text-align: center;
+}
+
+/* ------------------------------------------------------------------ *
+ * Tables
+ * ------------------------------------------------------------------ */
+
+.prose .emdash-table-wrapper {
+	max-width: 100%;
+	margin: 2em 0;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	-webkit-overflow-scrolling: touch;
+}
+
+.prose .emdash-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--font-size-sm);
+}
+
+.prose .emdash-table th,
+.prose .emdash-table td {
+	padding: var(--spacing-3) var(--spacing-4) !important;
+	border: 1px solid var(--color-border) !important;
+	text-align: start;
+	vertical-align: top;
+}
+
+.prose .emdash-table th {
+	background: var(--color-fill) !important;
+	font-weight: var(--font-weight-heading);
+}
+
+.prose .emdash-table tbody tr:nth-child(even) {
+	background: var(--color-bg-subtle) !important;
+}
+
+.prose .emdash-table tbody tr:hover {
+	background: var(--color-fill) !important;
+}
+
+.prose .emdash-table p,
+.prose .emdash-table th > :last-child,
+.prose .emdash-table td > :last-child {
+	margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Pullquote, embeds, file and button blocks
+ * ------------------------------------------------------------------ */
+
+.prose .emdash-pullquote {
+	margin: 2em 0;
+	padding: var(--spacing-6) var(--spacing-5);
+	border-top: 3px solid var(--color-border) !important;
+	border-bottom: 3px solid var(--color-border) !important;
+	text-align: center;
+}
+
+.prose .emdash-pullquote__text {
+	margin: 0 !important;
+	color: var(--color-text) !important;
+	font-size: var(--font-size-xl);
+	font-style: italic;
+	line-height: var(--leading-snug);
+}
+
+.prose .emdash-pullquote__citation {
+	margin-top: var(--spacing-3) !important;
+	color: var(--color-muted) !important;
+	font-size: var(--font-size-sm) !important;
+	font-style: normal;
+}
+
+.prose .emdash-embed {
+	max-width: 100%;
+	margin: 2em 0;
+}
+
+.prose .emdash-embed-video,
+.prose .emdash-embed-html {
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-lg);
+	background: var(--color-bg-subtle);
+	overflow: hidden;
+}
+
+.prose .emdash-embed figcaption {
+	margin-top: var(--spacing-2) !important;
+	color: var(--color-text-secondary) !important;
+	font-size: var(--font-size-sm) !important;
+	text-align: center;
+}
+
+.prose .emdash-iframe {
+	max-width: 100%;
+	margin: 2em 0 !important;
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-lg);
+	background: var(--color-bg-subtle);
+	overflow: hidden;
+}
+
+.prose .emdash-file {
+	margin: 2em 0;
+	padding: var(--spacing-4);
+	background: var(--color-fill) !important;
+	border: 1px solid var(--color-border) !important;
+	border-radius: var(--radius) !important;
+}
+
+.prose .emdash-file__link {
+	color: var(--color-text) !important;
+}
+
+.prose .emdash-file__icon {
+	color: var(--color-muted) !important;
+}
+
+.prose .emdash-file__download {
+	background: var(--color-brand) !important;
+	color: var(--color-on-brand) !important;
+	border-radius: var(--radius-sm) !important;
+}
+
+.prose .emdash-file__download:hover {
+	background: var(--color-brand-hover) !important;
+}
+
+.prose .emdash-button {
+	padding: 0.75em 1.5em;
+	border-radius: var(--radius-full);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.prose .emdash-button--default,
+.prose .emdash-button--fill {
+	background: var(--color-brand) !important;
+	border: 2px solid var(--color-brand) !important;
+	color: var(--color-on-brand) !important;
+}
+
+.prose .emdash-button--default:hover,
+.prose .emdash-button--fill:hover {
+	background: var(--color-brand-hover) !important;
+	border-color: var(--color-brand-hover) !important;
+	color: var(--color-on-brand) !important;
+}
+
+.prose .emdash-button--outline {
+	background: transparent !important;
+	border: 2px solid var(--color-brand) !important;
+	color: var(--color-brand) !important;
+}
+
+.prose .emdash-button--outline:hover {
+	background: var(--color-brand) !important;
+	color: var(--color-on-brand) !important;
+}
+
+/* ------------------------------------------------------------------ *
+ * Math and diagrams
+ * ------------------------------------------------------------------ */
+
+.prose .math-block--display {
+	max-width: 100%;
+	margin: 2em 0;
+	padding: 0.25em 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+}
+
+.prose .math-block--display .katex-display {
+	margin: 0;
+}
+
+.prose .math-block--inline {
+	display: inline;
+}
+
+.prose .mermaid-figure {
+	max-width: 100%;
+	margin: 2em 0;
+	padding: var(--spacing-4);
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-lg);
+	background: var(--color-bg-subtle);
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+.prose .mermaid-figure svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin-inline: auto;
+}

@@ -9,6 +9,8 @@ import {
 import { Image, PortableText, WidgetArea } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
 import Base from "../../layouts/Base.astro";
+import "katex/dist/katex.min.css";
+import "../../styles/prose.css";
 import Byline from "../../components/Byline.astro";
 import PostCard from "../../components/PostCard.astro";
 import { formatDate } from "../../utils/locale";
@@ -107,7 +109,7 @@ const publishDate = post.data.publishedAt
 		{
 			post.data.featured_image && (
 				<div class="article-hero" {...post.edit.featured_image}>
-					<Image image={post.data.featured_image} />
+					<Image image={post.data.featured_image} priority />
 				</div>
 			)
 		}
@@ -193,7 +195,7 @@ const publishDate = post.data.publishedAt
 					}
 				</header>
 
-				<div class="article-content">
+				<div class="article-content prose">
 					<PortableText value={post.data.content} />
 				</div>
 
@@ -295,6 +297,57 @@ const publishDate = post.data.publishedAt
 
 		buildToc();
 	</script>
+
+	<script>
+		// Mermaid is optional: nothing is fetched unless the body actually
+		// contains a ```mermaid code block.
+		const mermaidBlocks = Array.from(
+			document.querySelectorAll<HTMLElement>(
+				".article-content pre code.language-mermaid",
+			),
+		);
+
+		if (mermaidBlocks.length > 0) {
+			const MERMAID_URL =
+				"https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+			void (async () => {
+				try {
+					const mermaid = (await import(/* @vite-ignore */ MERMAID_URL))
+						.default;
+					mermaid.initialize({
+						startOnLoad: false,
+						securityLevel: "strict",
+						theme: window.matchMedia("(prefers-color-scheme: dark)").matches
+							? "dark"
+							: "default",
+					});
+
+					for (const [index, code] of mermaidBlocks.entries()) {
+						const source = code.textContent ?? "";
+						if (!source.trim()) continue;
+
+						const id = `mermaid-${index}-${Date.now()}`;
+						try {
+							const { svg } = await mermaid.render(id, source);
+							const figure = document.createElement("div");
+							figure.className = "mermaid-figure";
+							figure.innerHTML = svg;
+							const host = code.closest(".emdash-code") ?? code.parentElement;
+							(host ?? code).replaceWith(figure);
+						} catch (error) {
+							// Keep the source block visible when a diagram can't render.
+							document.getElementById(id)?.remove();
+							document.getElementById(`d${id}`)?.remove();
+							console.warn("[mermaid] diagram left as source.", error);
+						}
+					}
+				} catch (error) {
+					console.warn("[mermaid] renderer could not be loaded.", error);
+				}
+			})();
+		}
+	</script>
 </Base>
 
 <style>
@@ -392,11 +445,12 @@ const publishDate = post.data.publishedAt
 		color: var(--color-text-secondary);
 	}
 
-	/* The dots in this row have never been styled here, so keep them
-	   invisible rather than let the shared .meta-dot change the rendering. */
+	/* The dots in this row have never been styled here, so keep them unstyled
+	   rather than let the shared .meta-dot change the rendering. */
 	.article-meta .meta-dot {
-		width: 0;
-		height: 0;
+		width: auto;
+		height: auto;
+		border-radius: 0;
 		background: none;
 	}
 
@@ -414,96 +468,7 @@ const publishDate = post.data.publishedAt
 		color: var(--color-text-secondary);
 	}
 
-	/* Article content typography */
-	.article-content {
-		font-size: var(--font-size-lg);
-		line-height: var(--leading-relaxed);
-	}
-
-	.article-content :global(p) {
-		margin-bottom: 1.5em;
-	}
-
-	.article-content :global(h2) {
-		font-size: var(--font-size-2xl);
-		margin-top: 2.5em;
-		margin-bottom: 0.75em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
-	}
-
-	.article-content :global(h3) {
-		font-size: var(--font-size-xl);
-		margin-top: 2em;
-		margin-bottom: 0.5em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
-	}
-
-	.article-content :global(blockquote) {
-		margin: 2em 0;
-		padding: var(--spacing-4) var(--spacing-6);
-		border-left: 3px solid var(--color-border);
-		background: var(--color-bg-subtle);
-		border-radius: 0 var(--radius) var(--radius) 0;
-		color: var(--color-text-secondary);
-		font-style: italic;
-	}
-
-	.article-content :global(pre) {
-		margin: 2em 0;
-		padding: var(--spacing-5);
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
-		overflow-x: auto;
-		font-family: var(--font-mono);
-		font-size: var(--font-size-sm);
-		line-height: 1.6;
-	}
-
-	.article-content :global(code) {
-		font-family: var(--font-mono);
-		font-size: 0.9em;
-		background: var(--color-surface);
-		padding: 0.2em 0.4em;
-		border-radius: var(--radius);
-	}
-
-	.article-content :global(pre code) {
-		background: none;
-		padding: 0;
-	}
-
-	.article-content :global(ul),
-	.article-content :global(ol) {
-		margin-bottom: 1.5em;
-		padding-left: 1.5em;
-	}
-
-	.article-content :global(li) {
-		margin-bottom: 0.5em;
-	}
-
-	.article-content :global(img) {
-		margin: 2em 0;
-		border-radius: var(--radius-lg);
-	}
-
-	.article-content :global(hr) {
-		margin: 3em 0;
-		border: none;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.article-content :global(a) {
-		color: var(--color-brand);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		text-decoration-thickness: 1px;
-	}
-
-	.article-content :global(a:hover) {
-		text-decoration-thickness: 2px;
-	}
+	/* Body typography for Portable Text lives in src/styles/prose.css. */
 
 	/* Right column: TOC + Sidebar */
 	.article-sidebar {

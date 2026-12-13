@@ -15,6 +15,10 @@ export default defineConfig({
 	site: 'https://chungguo.me',
 	output: "server",
 	adapter: cloudflare(),
+	prefetch: {
+		defaultStrategy: "hover",
+		prefetchAll: true,
+	},
 	// Workers Cache in front of the Worker. EmDash purges these entries by tag
 	// when content changes, so published edits show up within seconds.
 	cache: {
